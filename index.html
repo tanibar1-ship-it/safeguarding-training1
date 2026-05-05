@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Захист та убезпечення — Caritas-Spes Ukraine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bur:#7B1C2E;--bur-dark:#5A1220;--bur-light:#9E2D42;--bur-pale:#F5E8EB;
+  --white:#FFFFFF;--gl:#F4F4F4;--gm:#D0D0D0;--gray:#888;--black:#1A1A1A;--text:#2C2C2C;
+  --ok:#2E7D52;--ok-bg:#E8F5EE;--err:#C0392B;--err-bg:#FDECEA;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Source Sans 3',sans-serif;background:var(--gl);color:var(--text);min-height:100vh}
+#gbar{position:fixed;top:0;left:0;width:100%;height:5px;background:var(--gm);z-index:9999}
+#gfill{height:100%;background:var(--bur);transition:width .5s;width:0%}
+.screen{display:none;min-height:100vh;animation:fadeIn .4s ease}
+.screen.active{display:flex;flex-direction:column}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.topbar{background:var(--bur-dark);padding:.75rem 1.5rem;display:flex;align-items:center;gap:1rem;flex-shrink:0}
+.topbar img{width:36px;height:36px;object-fit:contain}
+.topbar-title{color:#fff;font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700}
+.topbar-sub{color:rgba(255,255,255,.6);font-size:.75rem}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.timer-badge{background:rgba(255,255,255,.15);color:#fff;padding:.3rem .75rem;border-radius:20px;font-size:.8rem;font-weight:600}
+.btn-back{background:rgba(255,255,255,.15);border:none;color:#fff;padding:.3rem .75rem;border-radius:20px;font-size:.8rem;cursor:pointer;font-family:'Source Sans 3',sans-serif}
+#s-welcome{background:var(--bur-dark);color:#fff;align-items:center;justify-content:center;text-align:center;padding:3rem 1.5rem}
+.wlogo{width:110px;height:110px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 2rem;padding:.8rem}
+.wlogo img{width:100%;height:100%;object-fit:contain}
+.wh{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,2.8rem);font-weight:700;line-height:1.2;margin-bottom:1rem}
+.ws{font-size:1.05rem;font-weight:300;opacity:.8;max-width:520px;margin:0 auto 2rem;line-height:1.7}
+.wstats{display:flex;gap:2.5rem;justify-content:center;margin-bottom:2.5rem;flex-wrap:wrap}
+.wstat-n{font-size:2.2rem;font-weight:700;font-family:'Playfair Display',serif}
+.wstat-l{font-size:.78rem;opacity:.6;text-transform:uppercase;letter-spacing:.08em}
+.btn-main{background:#fff;color:var(--bur);padding:.9rem 2.5rem;border:none;border-radius:4px;font-size:1rem;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif;transition:all .2s}
+.btn-main:hover{background:var(--bur-pale);transform:translateY(-2px)}
+#s-reg{background:var(--gl);align-items:center;justify-content:center;padding:5rem 1.5rem 2rem}
+.reg-card{background:#fff;border-radius:8px;padding:2.5rem;max-width:500px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.reg-h{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--bur);margin-bottom:.4rem}
+.reg-sub{color:var(--gray);font-size:.88rem;margin-bottom:1.75rem}
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--text);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.06em}
+.field input,.field select{width:100%;padding:.72rem 1rem;border:1.5px solid var(--gm);border-radius:4px;font-size:.95rem;font-family:'Source Sans 3',sans-serif;color:var(--text);background:#fff;transition:border-color .2s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--bur)}
+.err-msg{color:var(--err);font-size:.8rem;margin-top:.25rem;display:none}
+.btn-reg{width:100%;background:var(--bur);color:#fff;padding:.9rem;border:none;border-radius:4px;font-size:1rem;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif;margin-top:.5rem;transition:background .2s}
+.btn-reg:hover{background:var(--bur-light)}
+#s-menu{background:var(--gl)}
+.menu-wrap{max-width:700px;margin:0 auto;padding:2rem 1.5rem;width:100%}
+.menu-h{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--black);margin-bottom:.3rem}
+.menu-sub{color:var(--gray);font-size:.88rem;margin-bottom:1.75rem}
+.chapter-list{display:grid;gap:.65rem}
+.chap-card{background:#fff;border:1.5px solid var(--gm);border-radius:8px;padding:1.1rem 1.4rem;cursor:pointer;display:flex;align-items:center;gap:1rem;transition:all .2s}
+.chap-card:hover{border-color:var(--bur);transform:translateX(3px)}
+.chap-card.done{border-color:var(--ok);background:var(--ok-bg)}
+.chap-num{min-width:38px;height:38px;background:var(--bur-pale);color:var(--bur);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;flex-shrink:0}
+.chap-card.done .chap-num{background:var(--ok-bg);color:var(--ok)}
+.chap-info h3{font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:.15rem}
+.chap-info p{font-size:.78rem;color:var(--gray)}
+.chap-status{margin-left:auto;font-size:.78rem;color:var(--gray);white-space:nowrap}
+.chap-card.done .chap-status{color:var(--ok);font-weight:600}
+.btn-to-quiz{width:100%;background:var(--bur);color:#fff;border:none;padding:1rem;border-radius:6px;font-size:1rem;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif;margin-top:1.25rem;transition:background .2s}
+.btn-to-quiz:hover:not(:disabled){background:var(--bur-light)}
+.btn-to-quiz:disabled{opacity:.4;cursor:not-allowed}
+#s-lesson{background:var(--gl)}
+.lesson-wrap{max-width:740px;margin:0 auto;padding:2rem 1.5rem 5rem;width:100%}
+.lesson-head{margin-bottom:1.75rem}
+.lesson-num{font-size:.75rem;font-weight:600;color:var(--bur);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.3rem}
+.lesson-title{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,4vw,2rem);color:var(--black);line-height:1.3}
+.lesson-meta{font-size:.82rem;color:var(--gray);margin-top:.35rem}
+.block{margin-bottom:1.4rem}
+.block-text{font-size:.97rem;line-height:1.8;color:var(--text)}
+.block-text strong{color:var(--bur)}
+.highlight-box{background:var(--bur-pale);border-left:4px solid var(--bur);padding:1.1rem 1.4rem;border-radius:0 6px 6px 0;margin:1rem 0}
+.highlight-box p{font-size:.92rem;line-height:1.7;color:var(--bur-dark)}
+.icon-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.9rem;margin:1rem 0}
+.icon-card{background:#fff;border:1.5px solid var(--gm);border-radius:8px;padding:1.1rem;text-align:center;transition:border-color .2s,transform .2s}
+.icon-card:hover{border-color:var(--bur);transform:translateY(-3px)}
+.icon-card .ic{font-size:2rem;margin-bottom:.5rem;display:block}
+.icon-card h4{font-size:.85rem;font-weight:600;color:var(--bur);margin-bottom:.25rem}
+.icon-card p{font-size:.78rem;color:var(--gray);line-height:1.5}
+.steps-list{margin:1rem 0}
+.step-item{display:flex;gap:.9rem;margin-bottom:.9rem;align-items:flex-start}
+.step-num{min-width:30px;height:30px;background:var(--bur);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex-shrink:0;margin-top:.15rem}
+.step-text{font-size:.92rem;line-height:1.65;color:var(--text)}
+.step-text strong{color:var(--bur)}
+.accordion{margin:1rem 0}
+.acc-item{border:1.5px solid var(--gm);border-radius:6px;margin-bottom:.45rem;overflow:hidden}
+.acc-head{padding:.9rem 1.2rem;background:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:.92rem;color:var(--text);transition:background .2s}
+.acc-head:hover{background:var(--bur-pale)}
+.acc-head.open{background:var(--bur);color:#fff}
+.acc-head .arr{transition:transform .3s}
+.acc-head.open .arr{transform:rotate(180deg)}
+.acc-body{display:none;padding:.9rem 1.2rem;background:var(--gl);font-size:.88rem;line-height:1.7;color:var(--text)}
+.acc-body.show{display:block}
+.mquiz{background:#fff;border:1.5px solid var(--gm);border-radius:8px;padding:1.4rem;margin:1.4rem 0}
+.mquiz-q{font-weight:600;font-size:.97rem;color:var(--black);margin-bottom:.9rem;line-height:1.5}
+.mquiz-opts{display:grid;gap:.55rem}
+.mopt{padding:.7rem 1rem;border:1.5px solid var(--gm);border-radius:6px;background:#fff;cursor:pointer;font-size:.88rem;text-align:left;font-family:'Source Sans 3',sans-serif;color:var(--text);transition:all .15s;line-height:1.4}
+.mopt:hover:not(:disabled){border-color:var(--bur);background:var(--bur-pale);color:var(--bur-dark)}
+.mopt.correct{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.mopt.wrong{background:var(--err-bg);border-color:var(--err);color:var(--err)}
+.mopt:disabled{cursor:default}
+.mfb{margin-top:.65rem;padding:.7rem 1rem;border-radius:6px;font-size:.86rem;line-height:1.6;display:none}
+.mfb.show{display:block}
+.mfb.ok{background:var(--ok-bg);color:var(--ok)}
+.mfb.bad{background:var(--err-bg);color:var(--err)}
+.scenario{background:var(--bur-dark);color:#fff;border-radius:8px;padding:1.4rem;margin:1.4rem 0}
+.scene-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;opacity:.6;margin-bottom:.4rem}
+.scene-text{font-size:.92rem;line-height:1.7;margin-bottom:.9rem}
+.scene-opts{display:grid;gap:.45rem}
+.sopt{padding:.65rem 1rem;border:1.5px solid rgba(255,255,255,.3);border-radius:6px;background:transparent;color:#fff;cursor:pointer;font-size:.86rem;text-align:left;font-family:'Source Sans 3',sans-serif;transition:all .15s;line-height:1.4}
+.sopt:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6)}
+.sopt.correct{background:rgba(46,125,82,.4);border-color:#6fcf97}
+.sopt.wrong{background:rgba(192,57,43,.4);border-color:#eb5757}
+.sopt:disabled{cursor:default}
+.sfb{margin-top:.65rem;padding:.7rem 1rem;border-radius:6px;font-size:.86rem;line-height:1.6;display:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.sfb.show{display:block}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.65rem;margin:1rem 0}
+.stat-box{background:#fff;border-radius:6px;padding:.9rem;text-align:center;border:1.5px solid var(--gm)}
+.stat-box .sn{font-size:1.7rem;font-weight:700;color:var(--bur);font-family:'Playfair Display',serif}
+.stat-box .sl{font-size:.72rem;color:var(--gray);margin-top:.15rem;line-height:1.4}
+.img-illustration{width:100%;background:linear-gradient(135deg,var(--bur-pale),var(--gm));border-radius:8px;padding:1.75rem;text-align:center;margin:1rem 0;border:1.5px solid var(--gm)}
+.img-illus-icon{font-size:3.5rem;display:block;margin-bottom:.4rem}
+.img-illus-caption{font-size:.82rem;color:var(--gray);font-style:italic}
+.checklist{margin:.75rem 0}
+.check-item{display:flex;gap:.65rem;align-items:flex-start;padding:.55rem 0;border-bottom:1px solid var(--gm)}
+.check-item:last-child{border-bottom:none}
+.check-icon{color:var(--bur);font-size:1rem;flex-shrink:0;margin-top:.1rem}
+.check-text{font-size:.9rem;line-height:1.5;color:var(--text)}
+.warn-box{background:#FFF8E1;border-left:4px solid #F59E0B;border-radius:0 6px 6px 0;padding:.9rem 1.2rem;margin:1rem 0}
+.warn-box p{font-size:.88rem;line-height:1.6;color:#78350F}
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table.styled{width:100%;border-collapse:collapse;font-size:.85rem}
+table.styled th{background:var(--bur);color:#fff;padding:.7rem 1rem;text-align:left;font-weight:600}
+table.styled td{padding:.65rem 1rem;border-bottom:1px solid var(--gm);color:var(--text)}
+table.styled tr:nth-child(even) td{background:var(--bur-pale)}
+.lesson-nav{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1.4rem;border-top:1.5px solid var(--gm)}
+.btn-prev{background:#fff;border:1.5px solid var(--gm);color:var(--text);padding:.7rem 1.4rem;border-radius:4px;font-size:.88rem;cursor:pointer;font-family:'Source Sans 3',sans-serif;transition:all .2s}
+.btn-prev:hover{border-color:var(--bur);color:var(--bur)}
+.btn-next{background:var(--bur);color:#fff;border:none;padding:.7rem 1.6rem;border-radius:4px;font-size:.88rem;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif;transition:background .2s}
+.btn-next:hover{background:var(--bur-light)}
+.lesson-progress{font-size:.78rem;color:var(--gray)}
+#s-quiz{background:var(--gl)}
+.quiz-wrap{max-width:660px;margin:0 auto;padding:2rem 1.5rem 5rem;width:100%}
+.quiz-h{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--black);margin-bottom:.3rem}
+.quiz-sub{color:var(--gray);font-size:.88rem;margin-bottom:1.75rem}
+.qcard{background:#fff;border-radius:8px;padding:1.4rem;border:1.5px solid var(--gm);margin-bottom:1.25rem}
+.qn{font-size:.72rem;color:var(--bur);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.45rem}
+.qtext{font-size:.97rem;font-weight:600;color:var(--black);line-height:1.5;margin-bottom:.9rem}
+.qopts{display:grid;gap:.45rem}
+.qopt{padding:.65rem 1rem;border:1.5px solid var(--gm);border-radius:6px;background:#fff;cursor:pointer;font-size:.88rem;text-align:left;font-family:'Source Sans 3',sans-serif;color:var(--text);transition:all .15s;line-height:1.4}
+.qopt:hover:not(:disabled){border-color:var(--bur);color:var(--bur)}
+.qopt.qc{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.qopt.qw{background:var(--err-bg);border-color:var(--err);color:var(--err)}
+.qopt:disabled{cursor:default}
+.btn-submit{background:var(--bur);color:#fff;border:none;padding:.9rem 2.5rem;border-radius:4px;font-size:1rem;font-weight:600;cursor:pointer;font-family:'Source Sans 3',sans-serif;transition:background .2s}
+.btn-submit:hover{background:var(--bur-light)}
+#s-result{background:var(--bur-dark);color:#fff;align-items:center;justify-content:center;text-align:center;padding:3rem 1.5rem;min-height:100vh}
+.result-score{font-size:5rem;font-weight:700;font-family:'Playfair Display',serif;line-height:1;margin:1rem 0}
+.result-sub{opacity:.8;font-size:1rem;margin-bottom:1.5rem}
+.result-msg{background:rgba(255,255,255,.1);border-radius:8px;padding:1.2rem 1.5rem;max-width:460px;margin:0 auto 2rem;font-size:.92rem;line-height:1.7}
+.btn-cert{background:#fff;color:var(--bur);padding:1rem 2.5rem;border:none;border-radius:4px;font-size:1rem;font-weight:700;cursor:pointer;font-family:'Source Sans 3',sans-serif;transition:all .2s;margin:.4rem}
+.btn-cert:hover{background:var(--bur-pale)}
+.btn-retry{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4);padding:.85rem 2rem;border-radius:4px;font-size:.92rem;cursor:pointer;font-family:'Source Sans 3',sans-serif;margin:.4rem;transition:all .2s}
+.btn-retry:hover{border-color:#fff}
+@media(max-width:600px){.wstats{gap:1.2rem}.topbar-title{font-size:.82rem}}
+</style>
+</head>
+<body>
+<div id="gbar"><div id="gfill"></div></div>
+
+<div id="s-welcome" class="screen active">
+  <div class="wlogo"><img src="data:image/png;base64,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" alt="Caritas-Spes Ukraine"></div>
+  <div class="wh">Захист та убезпечення</div>
+  <p class="ws">Базовий онлайн-тренінг для нових співробітників і волонтерів Caritas-Spes Ukraine. Пройди всі розділи та отримай іменний сертифікат.</p>
+  <div class="wstats">
+    <div class="wstat"><div class="wstat-n">7</div><div class="wstat-l">розділів</div></div>
+    <div class="wstat"><div class="wstat-n">40–60</div><div class="wstat-l">хвилин</div></div>
+    <div class="wstat"><div class="wstat-n">20</div><div class="wstat-l">тестових запитань</div></div>
+  </div>
+  <button class="btn-main" onclick="showScreen('s-reg')">Розпочати навчання →</button>
+</div>
+
+<div id="s-reg" class="screen">
+  <div class="topbar">
+    <div style="width:38px;height:38px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:4px;flex-shrink:0"><img src="data:image/png;base64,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" alt="logo"></div>
+    <div><div class="topbar-title">Caritas-Spes Ukraine</div><div class="topbar-sub">Реєстрація учасника</div></div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:center;padding:3rem 1.5rem;flex:1;background:var(--gl)">
+    <div class="reg-card">
+      <div class="reg-h">Дані учасника</div>
+      <div class="reg-sub">Ці дані будуть відображені у вашому сертифікаті</div>
+      <div class="field"><label>Прізвище, ім'я, по батькові *</label><input type="text" id="r-name" placeholder="Іваненко Іван Іванович"><div class="err-msg" id="e-name">Будь ласка, введіть ПІБ</div></div>
+      <div class="field"><label>Посада *</label><input type="text" id="r-role" placeholder="Соціальний працівник"><div class="err-msg" id="e-role">Будь ласка, введіть посаду</div></div>
+      <div class="field"><label>Проєкт *</label><input type="text" id="r-project" placeholder="Назва проєкту"><div class="err-msg" id="e-project">Будь ласка, введіть проєкт</div></div>
+      <div class="field"><label>Дієцезія *</label>
+        <select id="r-diocese">
+          <option value="">— Оберіть дієцезію —</option>
+          <option>Київсько-Житомирська</option><option>Харківсько-Запорізька</option>
+          <option>Львівська</option><option>Луцька</option><option>Мукачівська</option>
+          <option>Одесько-Сімферопольська</option><option>Кам'янець-Подільська</option><option>Інша</option>
+        </select>
+        <div class="err-msg" id="e-diocese">Будь ласка, оберіть дієцезію</div>
+      </div>
+      <div class="field"><label>Електронна пошта *</label><input type="email" id="r-email" placeholder="ivan@caritas-spes.org"><div class="err-msg" id="e-email">Введіть коректну email-адресу</div></div>
+      <button class="btn-reg" onclick="submitReg()">Перейти до навчання →</button>
+    </div>
+  </div>
+</div>
+
+<div id="s-menu" class="screen">
+  <div class="topbar">
+    <div style="width:38px;height:38px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:4px;flex-shrink:0"><img src="data:image/png;base64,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" alt="logo"></div>
+    <div><div class="topbar-title">Caritas-Spes Ukraine</div><div class="topbar-sub" id="menu-username">Навчання</div></div>
+    <div class="topbar-right"><span class="timer-badge" id="timer">00:00</span></div>
+  </div>
+  <div class="menu-wrap">
+    <div class="menu-h">Програма навчання</div>
+    <div class="menu-sub" id="menu-progress-txt">Оберіть розділ для проходження</div>
+    <div class="chapter-list" id="chap-list"></div>
+    <button class="btn-to-quiz" id="btn-to-quiz" disabled onclick="goQuiz()">Перейти до фінального тестування →</button>
+  </div>
+</div>
+
+<div id="s-lesson" class="screen">
+  <div class="topbar">
+    <div style="width:38px;height:38px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:4px;flex-shrink:0"><img src="data:image/png;base64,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" alt="logo"></div>
+    <div><div class="topbar-title" id="lesson-topbar-title">Розділ</div><div class="topbar-sub" id="lesson-topbar-sub"></div></div>
+    <div class="topbar-right"><span class="timer-badge" id="timer2">00:00</span><button class="btn-back" onclick="showScreen('s-menu')">← Меню</button></div>
+  </div>
+  <div class="lesson-wrap"><div id="lesson-body"></div></div>
+</div>
+
+<div id="s-quiz" class="screen">
+  <div class="topbar">
+    <div style="width:38px;height:38px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:4px;flex-shrink:0"><img src="data:image/png;base64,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" alt="logo"></div>
+    <div><div class="topbar-title">Фінальне тестування</div><div class="topbar-sub">Захист та убезпечення</div></div>
+    <div class="topbar-right"><span class="timer-badge" id="timer3">00:00</span></div>
+  </div>
+  <div class="quiz-wrap">
+    <div class="quiz-h">Фінальний тест</div>
+    <div class="quiz-sub">Дайте відповіді на всі 20 запитань. Прохідний бал — 70% (14 з 20)</div>
+    <div id="quiz-body"></div>
+    <button class="btn-submit" onclick="submitQuiz()">Завершити тест →</button>
+  </div>
+</div>
+
+<div id="s-result" class="screen">
+  <div class="wlogo" style="margin-bottom:1.5rem"><img src="data:image/png;base64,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" alt="logo"></div>
+  <div style="font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700">Тест завершено!</div>
+  <div class="result-score" id="res-score">—</div>
+  <div class="result-sub" id="res-pct"></div>
+  <div class="result-msg" id="res-msg"></div>
+  <div>
+    <button class="btn-cert" id="btn-cert" onclick="generateCert()">⬇ Завантажити сертифікат (PDF)</button><br>
+    <button class="btn-retry" onclick="retryQuiz()">Пройти тест ще раз</button>
+  </div>
+</div>
+
+<script>
+const LOGO_B64 = "data:image/png;base64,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";
+let userData={}, chapsDone=new Set(), timerSec=0, timerInterval=null, quizAnswers={};
+
+const chapters=[
+  {id:0,title:"Що таке убезпечення?",time:"7–10 хв"},
+  {id:1,title:"Принципи та цінності",time:"7–8 хв"},
+  {id:2,title:"Типи шкоди та ризиків",time:"8–10 хв"},
+  {id:3,title:"Поведінковий кодекс",time:"6–8 хв"},
+  {id:4,title:"Конфіденційність та захист даних",time:"6–8 хв"},
+  {id:5,title:"Механізм скарг та реагування",time:"6–8 хв"},
+  {id:6,title:"Твоя роль та наступні кроки",time:"5–7 хв"}
+];
+
+const lessons=[
+`+r"""
+  // LESSON 0
+  `<div class="lesson-head"><div class="lesson-num">Розділ 1 з 7</div><div class="lesson-title">Що таке убезпечення?</div><div class="lesson-meta">Орієнтовний час: 7–10 хвилин</div></div>
+  <div class="block"><div class="img-illustration"><span class="img-illus-icon">🛡️</span><div class="img-illus-caption">Убезпечення — основа безпечного середовища для всіх</div></div>
+  <p class="block-text"><strong>Убезпечення (Safeguarding)</strong> — це сукупність заходів, принципів та зобов'язань, які організація вживає, щоб захистити людей — особливо вразливих — від будь-якої форми шкоди.</p></div>
+  <div class="highlight-box"><p><strong>Ключова думка:</strong> Убезпечення — не додаткова функція. Це фундамент нашої роботи. Воно стосується кожного: від волонтера до керівника.</p></div>
+  <div class="block"><p class="block-text">В умовах збройного конфлікту ризики зростають. Люди, які звертаються по допомогу, вже перебувають у вразливому стані. Наш обов'язок — щоб взаємодія з організацією не завдала додаткової шкоди.</p></div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="sn">100%</div><div class="sl">персоналу дотримуються стандартів</div></div>
+    <div class="stat-box"><div class="sn">0</div><div class="sl">толерантності до зловживань</div></div>
+    <div class="stat-box"><div class="sn">24/7</div><div class="sl">готовність реагувати</div></div>
+  </div>
+  <div class="block"><p class="block-text" style="margin-bottom:.75rem">Убезпечення охоплює <strong>три ключові групи</strong>:</p>
+  <div class="icon-card-grid">
+    <div class="icon-card"><span class="ic">👶</span><h4>Діти</h4><p>Особи до 18 років — підвищений захист у будь-якому контексті</p></div>
+    <div class="icon-card"><span class="ic">🧑‍🦽</span><h4>Дорослі групи ризику</h4><p>Люди з інвалідністю, похилого віку, ті, хто пережив травму</p></div>
+    <div class="icon-card"><span class="ic">👥</span><h4>Персонал та волонтери</h4><p>Кожен в організації має право на безпечне середовище</p></div>
+  </div></div>
+  <div class="mquiz"><div class="mquiz-q">Перевір себе: Убезпечення в організації стосується...</div>
+  <div class="mquiz-opts">
+    <button class="mopt" onclick="mAnswer(this,false,'Лише бенефіціари — помилка. Убезпечення стосується й персоналу.')">Лише бенефіціарів</button>
+    <button class="mopt" onclick="mAnswer(this,false,'Дітей треба захищати, але убезпечення значно ширше.')">Лише дітей</button>
+    <button class="mopt" onclick="mAnswer(this,true,'Правильно! Убезпечення стосується всіх без винятку.')">Усіх: бенефіціарів, персоналу та волонтерів</button>
+    <button class="mopt" onclick="mAnswer(this,false,'Убезпечення — обов'язок кожного, не лише керівників.')">Лише керівників</button>
+  </div><div class="mfb" id="mfb0"></div></div>
+  <div class="lesson-nav"><button class="btn-prev" onclick="showScreen('s-menu')">← Меню</button><span class="lesson-progress">1 / 7</span><button class="btn-next" onclick="completeAndNext(0,1)">Наступний розділ →</button></div>`,
+  // LESSON 1
+  `<div class="lesson-head"><div class="lesson-num">Розділ 2 з 7</div><div class="lesson-title">Принципи та цінності убезпечення</div><div class="lesson-meta">Орієнтовний час: 7–8 хвилин</div></div>
+  <div class="block"><div class="img-illustration"><span class="img-illus-icon">⚖️</span><div class="img-illus-caption">Чотири стовпи безпечного середовища</div></div>
+  <p class="block-text">Наша робота ґрунтується на чотирьох фундаментальних принципах — не просто правилах, а цінностях, що визначають щоденну поведінку.</p></div>
+  <div class="steps-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>Не нашкодь (Do No Harm)</strong><br>Кожне рішення — навіть з найкращими намірами — може мати непередбачені наслідки. Аналізуй ризики та мінімізуй їх.</div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>Конфіденційність</strong><br>Персональні дані бенефіціарів захищаємо так само, як захищаємо людей. Ніякого обговорення у коридорах.</div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-text"><strong>Підзвітність</strong><br>Ми відповідаємо за свої дії — перед організацією та бенефіціарами. Мовчання про порушення — теж вибір.</div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-text"><strong>Участь та гідність</strong><br>Бенефіціари мають право голосу та право впливати на рішення, що їх стосуються.</div></div>
+  </div>
+  <div class="warn-box"><p>⚠️ <strong>Пам'ятай:</strong> «Я хотів/ла допомогти» — не виправдання порушення стандартів убезпечення.</p></div>
+  <div class="mquiz"><div class="mquiz-q">Колега робить щось підозріле. Ти не впевнений/на. Як вчинити?</div>
+  <div class="mquiz-opts">
+    <button class="mopt" onclick="mAnswer(this,false,'Очікування може дозволити ситуації погіршитись.')">Зачекати, поки повториться</button>
+    <button class="mopt" onclick="mAnswer(this,true,'Правильно! Підзвітність означає реагувати навіть при сумнівах.')">Зафіксувати та повідомити відповідальну особу</button>
+    <button class="mopt" onclick="mAnswer(this,false,'Самостійне розслідування може нашкодити процесу.')">Самостійно розібратись</button>
+    <button class="mopt" onclick="mAnswer(this,false,'Обговорення без потреби — порушення конфіденційності.')">Обговорити з усією командою</button>
+  </div><div class="mfb" id="mfb1"></div></div>
+  <div class="lesson-nav"><button class="btn-prev" onclick="loadLesson(0)">← Назад</button><span class="lesson-progress">2 / 7</span><button class="btn-next" onclick="completeAndNext(1,2)">Наступний розділ →</button></div>`,
+  // LESSON 2
+  `<div class="lesson-head"><div class="lesson-num">Розділ 3 з 7</div><div class="lesson-title">Типи шкоди та ризиків</div><div class="lesson-meta">Орієнтовний час: 8–10 хвилин</div></div>
+  <div class="block"><div class="img-illustration"><span class="img-illus-icon">⚠️</span><div class="img-illus-caption">Розпізнавання ризиків — перший крок до захисту</div></div>
+  <p class="block-text">Шкода буває різною. Важливо розуміти її форми, щоб вчасно розпізнати та попередити.</p></div>
+  <div class="accordion">
+    <div class="acc-item"><div class="acc-head" onclick="toggleAcc(this)">🔴 Фізична шкода <span class="arr">▼</span></div><div class="acc-body">Будь-яке навмисне заподіяння болю або ушкоджень: удари, штовхання, примусове утримання. В гуманітарному контексті — також неналежні умови розміщення, відмова в медичній допомозі.</div></div>
+    <div class="acc-item"><div class="acc-head" onclick="toggleAcc(this)">🟠 Психологічна шкода <span class="arr">▼</span></div><div class="acc-body">Залякування, погрози, маніпуляція, ізоляція, приниження. Може залишати глибші сліди, ніж фізичні травми. Особливо небезпечна для дітей та тих, хто вже пережив травму.</div></div>
+    <div class="acc-item"><div class="acc-head" onclick="toggleAcc(this)">🔴 Сексуальна експлуатація (SEA) <span class="arr">▼</span></div><div class="acc-body">Будь-яка сексуальна активність з бенефіціарами — ЗАБОРОНЕНА, навіть якщо особа «згодна». Дисбаланс влади унеможливлює справжню згоду. Нульова толерантність.</div></div>
+    <div class="acc-item"><div class="acc-head" onclick="toggleAcc(this)">🟡 Фінансова шкода <span class="arr">▼</span></div><div class="acc-body">Використання ресурсів організації особисто, вимагання «плати» за безкоштовні послуги, маніпуляції з документами для особистої вигоди.</div></div>
+    <div class="acc-item"><div class="acc-head" onclick="toggleAcc(this)">🟠 Дискримінація <span class="arr">▼</span></div><div class="acc-body">Нерівне ставлення за ознаками статі, віку, інвалідності, релігії, етнічного походження тощо. Кожна людина має право на однаково гідне ставлення.</div></div>
+  </div>
+  <div class="block" style="margin-top:1.25rem"><p class="block-text" style="margin-bottom:.75rem"><strong>Індикатори можливої шкоди:</strong></p>
+  <div class="checklist">
+    <div class="check-item"><span class="check-icon">⚡</span><span class="check-text">Раптові зміни у поведінці або настрої бенефіціара</span></div>
+    <div class="check-item"><span class="check-icon">⚡</span><span class="check-text">Видимі тілесні ушкодження без пояснення</span></div>
+    <div class="check-item"><span class="check-icon">⚡</span><span class="check-text">Уникання певних осіб або місць</span></div>
+    <div class="check-item"><span class="check-icon">⚡</span><span class="check-text">Страх або тривожність у присутності певних людей</span></div>
+    <div class="check-item"><span class="check-icon">⚡</span><span class="check-text">Натяки або розповіді про неналежне поводження</span></div>
+  </div></div>
+  <div class="scenario"><div class="scene-label">Практичний кейс</div>
+  <div class="scene-text">Літня жінка тихо згадує, що «молодий хлопець з організації» просив принести документи особисто до нього додому. Вона не хоче «турбувати» нікого. Що це може означати?</div>
+  <div class="scene-opts">
+    <button class="sopt" onclick="scAnswer(this,false,'Зустрічі поза офісом — сигнал тривоги, не норма.')">Мабуть, зручніше. Нічого особливого.</button>
+    <button class="sopt" onclick="scAnswer(this,true,'Правильно. Зустрічі поза офісом — порушення. Задокументувати та повідомити.')">Потенційний ризик — повідомити відповідальну особу з убезпечення.</button>
+    <button class="sopt" onclick="scAnswer(this,false,'Самостійна розмова може зашкодити розслідуванню.')">Особисто поговорити з колегою.</button>
+  </div><div class="sfb" id="sfb2"></div></div>
+  <div class="lesson-nav"><button class="btn-prev" onclick="loadLesson(1)">← Назад</button><span class="lesson-progress">3 / 7</span><button class="btn-next" onclick="completeAndNext(2,3)">Наступний розділ →</button></div>`,
+  // LESSON 3
+  `<div class="lesson-head"><div class="lesson-num">Розділ 4 з 7</div><div class="lesson-title">Поведінковий кодекс</div><div class="lesson-meta">Орієнтовний час: 6–8 хвилин</div></div>
+  <div class="block"><div class="img-illustration"><span class="img-illus-icon">📋</span><div class="img-illus-caption">Чіткі правила — захист для всіх</div></div>
+  <p class="block-text">Поведінковий кодекс — перелік конкретних стандартів, які підписує кожен представник організації. Він знімає двозначність і захищає всіх.</p></div>
+  <div class="table-wrap"><table class="styled">
+    <tr><th>Заборонено ❌</th><th>Очікується ✅</th></tr>
+    <tr><td>Залишати дитину наодинці з дорослим у закритому приміщенні</td><td>Забезпечити присутність другого дорослого або відчинені двері</td></tr>
+    <tr><td>Фотографувати бенефіціарів без письмової згоди</td><td>Отримати підписану форму згоди до будь-якої зйомки</td></tr>
+    <tr><td>Публікувати фото у власних соцмережах</td><td>Публікувати лише через офіційні канали організації</td></tr>
+    <tr><td>Романтичні стосунки з бенефіціарами</td><td>Підтримувати виключно професійні стосунки</td></tr>
+    <tr><td>Ділитися конфіденційними даними</td><td>Зберігати дані лише в захищених системах</td></tr>
+    <tr><td>Використовувати ресурси організації особисто</td><td>Ресурси — виключно для цілей організації</td></tr>
+    <tr><td>Ігнорувати сигнали про порушення</td><td>Документувати та повідомляти відповідальну особу</td></tr>
+  </table></div>
+  <div class="highlight-box"><p><strong>Важливо:</strong> Порушення кодексу може призвести до звільнення або передачі справи до правоохоронних органів.</p></div>
+  <div class="mquiz"><div class="mquiz-q">Волонтер хоче сфотографувати дітей і розмістити в Instagram для залучення донорів. Що скажеш?</div>
+  <div class="mquiz-opts">
+    <button class="mopt" onclick="mAnswer(this,false,'Добра мета не виправдовує порушення стандартів.')">Хороша ідея — корисно для організації</button>
+    <button class="mopt" onclick="mAnswer(this,false,'Потрібна письмова згода і публікація через офіційні канали.')">Можна, якщо батьки не заперечують</button>
+    <button class="mopt" onclick="mAnswer(this,true,'Правильно! Без письмової згоди та офіційних каналів — порушення.')">Заборонено — потрібна письмова згода і офіційні канали</button>
+    <button class="mopt" onclick="mAnswer(this,false,'Правила однакові для всіх незалежно від досвіду.')">Залежить від досвіду волонтера</button>
+  </div><div class="mfb" id="mfb3"></div></div>
+  <div class="lesson-nav"><button class="btn-prev" onclick="loadLesson(2)">← Назад</button><span class="lesson-progress">4 / 7</span><button class="btn-next" onclick="completeAndNext(3,4)">Наступний розділ →</button></div>`,
+  // LESSON 4
+  `<div class="lesson-head"><div class="lesson-num">Розділ 5 з 7</div><div class="lesson-title">Конфіденційність та захист даних</div><div class="lesson-meta">Орієнтовний час: 6–8 хвилин</div></div>
+  <div class="block"><div class="img-illustration"><span class="img-illus-icon">🔒</span><div class="img-illus-caption">Конфіденційність — не просто правило, це довіра</div></div>
+  <p class="block-text">Люди діляться найчутливішою інформацією — про здоров'я, травми, сімейні ситуації. Ця довіра — священна.</p></div>
+  <div class="highlight-box"><p><strong>Ключовий принцип:</strong> Конфіденційність не є абсолютною. Вона захищається максимально — але може бути порушена, коли є безпосередня загроза безпеці.</p></div>
+  <div class="steps-list">
+    <div class="step-item"><div class="step-num">!</div><div class="step-text">Є безпосередня загроза фізичній безпеці людини</div></div>
+    <div class="step-item"><div class="step-num">!</div><div class="step-text">Є підозра у жорстокому поводженні з дитиною</div></div>
+    <div class="step-item"><div class="step-num">!</div><div class="step-text">Є юридичне зобов'язання повідомити органи влади</div></div>
+  </div>
+  <div class="checklist">
+    <div class="check-item"><span class="check-icon">✓</span><span class="check-text">Збирай лише ті дані, що дійсно потрібні для роботи</span></div>
+    <div class="check-item"><span class="check-icon">✓</span><span class="check-text">Зберігай файли лише на захищених пристроях організації</span></div>
+    <div class="check-item"><span class="check-icon">✓</span><span class="check-text">Не обговорюй випадки там, де тебе можуть почути сторонні</span></div>
+    <div class="check-item"><span class="check-icon">✓</span><span class="check-text">Не пересилай дані через незахищені канали (особистий Telegram, Gmail)</span></div>
+    <div class="check-item"><span class="check-icon">✓</span><span class="check-text">Поясни людині до розмови, як буде використана її інформація</span></div>
+  </div>
+  <div class="scenario"><div class="scene-label">Дилема</div>
+  <div class="scene-text">Жінка розповідає про домашнє насильство і просить нікому не говорити, бо боїться наслідків. Ти єдина людина, якій вона це розповіла. Як вчинити?</div>
+  <div class="scene-opts">
+    <button class="sopt" onclick="scAnswer(this,false,'Збереження таємниці може залишити людину в небезпеці.')">Зберегти таємницю — вона так просила</button>
+    <button class="sopt" onclick="scAnswer(this,false,'Самостійне звернення до поліції без відома людини може нашкодити.')">Одразу зателефонувати до поліції</button>
+    <button class="sopt" onclick="scAnswer(this,true,'Правильно! Чесність + підтримка + безпечне направлення — правильний баланс.')">Пояснити межі конфіденційності та запропонувати підтримку і направлення</button>
+  </div><div class="sfb" id="sfb4"></div></div>
+  <div class="lesson-nav"><button class="btn-prev" onclick="loadLesson(3)">← Назад</button><span class="lesson-progress">5 / 7</span><button class="btn-next" onclick="completeAndNext(4,5)">Наступний розділ →</button></div>`,
+  // LESSON 5
+  `<div class="lesson-head"><div class="lesson-num">Розділ 6 з 7</div><div class="lesson-title">Механізм скарг та реагування</div><div class="lesson-meta">Орієнтовний час: 6–8 хвилин</div></div>
+  <div class="block"><div class="img-illustration"><span class="img-illus-icon">📬</span><div class="img-illus-caption">Безпечний канал для кожного голосу</div></div>
+  <p class="block-text">CFRM (Complaints and Feedback Response Mechanism) — система, яка дозволяє будь-кому безпечно повідомити про занепокоєння та отримати відповідь.</p></div>
+  <div class="icon-card-grid">
+    <div class="icon-card"><span class="ic">🔐</span><h4>Безпечний</h4><p>Без ризику покарання для заявника</p></div>
+    <div class="icon-card"><span class="ic">🙈</span><h4>Конфіденційний</h4><p>Анонімні або конфіденційні звернення</p></div>
+    <div class="icon-card"><span class="ic">🌍</span><h4>Доступний</h4><p>Усно, письмово, через скриньку, онлайн</p></div>
+    <div class="icon-card"><span class="ic">⏱️</span><h4>Своєчасний</h4><p>Розгляд у визначені терміни</p></div>
+  </div>
+  <div class="block" style="margin-top:1.25rem"><p class="block-text" style="margin-bottom:.75rem"><strong>Алгоритм реагування на сигнал:</strong></p>
+  <div class="steps-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>Вислухай</strong> — уважно, без оцінок і переривань</div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>Зафіксуй</strong> — що, де, коли, хто (дослівно)</div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-text"><strong>Поясни</strong> — що ти зможеш тримати в таємниці, а що — ні</div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-text"><strong>Повідом</strong> — відповідальній особі протягом 24 годин</div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-text"><strong>Підтримай</strong> — але не обіцяй конкретних результатів</div></div>
+    <div class="step-item"><div class="step-num">6</div><div class="step-text"><strong>Не розслідуй</strong> самостійно — це може зашкодити процесу</div></div>
+  </div></div>
+  <div class="warn-box"><p>⚠️ Ніколи не обіцяй повної конфіденційності. Чесність на початку — краще, ніж зрада довіри потім.</p></div>
+  <div class="mquiz"><div class="mquiz-q">Бенефіціар боїться, що скарга вплине на отримання допомоги. Що ти скажеш?</div>
+  <div class="mquiz-opts">
+    <button class="mopt" onclick="mAnswer(this,false,'Скарга на колегу не впливає на право людини на послуги.')">Порадиш не ризикувати — допомога важливіша</button>
+    <button class="mopt" onclick="mAnswer(this,false,'Ти не маєш повноважень гарантувати конкретний результат.')">Гарантуєш, що колегу звільнять</button>
+    <button class="mopt" onclick="mAnswer(this,true,'Правильно! Пояснити безпеку механізму — твій обов'язок.')">Пояснити, що скарги безпечні та не впливають на послуги</button>
+    <button class="mopt" onclick="mAnswer(this,false,'Самостійний розгляд — не твоя роль.')">Взяти справу у свої руки</button>
+  </div><div class="mfb" id="mfb5"></div></div>
+  <div class="lesson-nav"><button class="btn-prev" onclick="loadLesson(4)">← Назад</button><span class="lesson-progress">6 / 7</span><button class="btn-next" onclick="completeAndNext(5,6)">Наступний розділ →</button></div>`,
+  // LESSON 6
+  `<div class="lesson-head"><div class="lesson-num">Розділ 7 з 7</div><div class="lesson-title">Твоя роль та наступні кроки</div><div class="lesson-meta">Орієнтовний час: 5–7 хвилин</div></div>
+  <div class="block"><div class="img-illustration"><span class="img-illus-icon">🙋</span><div class="img-illus-caption">Кожен — частина системи захисту</div></div>
+  <p class="block-text">Убезпечення — не відповідальність однієї людини. Це колективна культура, яку будує кожен своїми щоденними діями.</p></div>
+  <div class="highlight-box"><p><strong>Твоя роль — спостерігати, фіксувати та повідомляти.</strong> Не розслідувати, не судити, не вирішувати наодинці.</p></div>
+  <div class="checklist">
+    <div class="check-item"><span class="check-icon">✓</span><span class="check-text">Дізнайся, хто є відповідальною особою з убезпечення у твоєму офісі</span></div>
+    <div class="check-item"><span class="check-icon">✓</span><span class="check-text">Ознайомся з Поведінковим кодексом та підпиши його</span></div>
+    <div class="check-item"><span class="check-icon">✓</span><span class="check-text">Дізнайся, де знаходиться скринька для скарг або канал CFRM</span></div>
+    <div class="check-item"><span class="check-icon">✓</span><span class="check-text">Знай, як та кому повідомити про підозру в порушенні</span></div>
+    <div class="check-item"><span class="check-icon">✓</span><span class="check-text">Якщо маєш сумніви — запитуй. Краще зайвий раз, ніж мовчати</span></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="sn">24г</div><div class="sl">максимум для повідомлення про інцидент</div></div>
+    <div class="stat-box"><div class="sn">0</div><div class="sl">толерантності до зловживань</div></div>
+    <div class="stat-box"><div class="sn">∞</div><div class="sl">право кожного на гідне ставлення</div></div>
+  </div>
+  <div class="warn-box"><p>🎯 Ти не повинен/повинна вирішувати все сам/сама. Але ти зобов'язаний/а не мовчати. Твій голос має значення.</p></div>
+  <div class="mquiz"><div class="mquiz-q">Що є найважливішим обов'язком кожного представника організації?</div>
+  <div class="mquiz-opts">
+    <button class="mopt" onclick="mAnswer(this,false,'Це важливо, але не єдиний обов'язок.')">Приймати рішення щодо заходів захисту</button>
+    <button class="mopt" onclick="mAnswer(this,false,'Розслідування — роль спеціально навчених осіб.')">Самостійно розслідувати підозрілі ситуації</button>
+    <button class="mopt" onclick="mAnswer(this,true,'Саме так! Спостерігай, фіксуй, повідомляй.')">Спостерігати, фіксувати та повідомляти відповідальній особі</button>
+    <button class="mopt" onclick="mAnswer(this,false,'Мовчання про порушення — теж вибір, і не правильний.')">Виконувати свою роботу і не втручатись в чужі справи</button>
+  </div><div class="mfb" id="mfb6"></div></div>
+  <div class="lesson-nav"><button class="btn-prev" onclick="loadLesson(5)">← Назад</button><span class="lesson-progress">7 / 7</span><button class="btn-next" onclick="completeAndNext(6,null)">Завершити та перейти до тесту →</button></div>`
+""" + r"""
+];
+
+const finalQuiz=[
+  {q:"Що таке убезпечення (safeguarding)?",opts:["Система охорони будівель організації","Заходи захисту людей — особливо вразливих — від будь-якої форми шкоди","Процедура перевірки документів бенефіціарів","Правила поведінки під час надзвичайних ситуацій"],c:1},
+  {q:"Яка з груп людей НЕ підпадає під дію стандартів убезпечення?",opts:["Діти до 18 років","Особи з інвалідністю","Всі підпадають — жодної 'нейтральної' групи немає","Лише керівники"],c:2},
+  {q:"Що означає принцип 'Do No Harm'?",opts:["Не надавати медичну допомогу без ліцензії","Уникати будь-яких конфліктних ситуацій","Аналізувати та мінімізувати ризики шкоди від нашої діяльності","Не критикувати рішення керівництва"],c:2},
+  {q:"SEA — це абревіатура від...",opts:["Соціально-економічна адаптація","Система екологічного аудиту","Сексуальна експлуатація та зловживання","Стандарти екстреної допомоги"],c:2},
+  {q:"Чи може представник організації мати романтичні стосунки з бенефіціарами?",opts:["Так, якщо обидві сторони згодні","Так, після закінчення програми","Ні — це порушення поведінкового кодексу без жодних виключень","Так, якщо не впливає на роботу"],c:2},
+  {q:"Ти помітив/ла синці на дитині-бенефіціарі. Твої дії?",opts:["Запитати дитину наодинці","Зафіксувати та повідомити відповідальну особу з убезпечення","Зателефонувати батькам","Не втручатись"],c:1},
+  {q:"Волонтер фотографує бенефіціарів для особистого Instagram. Це...",opts:["Допустимо, якщо фото позитивні","Допустимо з усної згоди","Порушення — потрібна письмова згода і офіційні канали публікації","Допустимо для залучення донорів"],c:2},
+  {q:"Що таке CFRM?",opts:["Система фінансового контролю","Механізм зворотного зв'язку та скарг","Реєстр конфіденційних матеріалів","Протокол управління ризиками"],c:1},
+  {q:"Бенефіціарка розповіла про насильство і просить мовчати. Конфіденційність...",opts:["Абсолютна — зобов'язаний/а мовчати","Не застосовується — одразу до поліції","Не є абсолютною — при загрозі безпеці діяти, пояснивши людині межі","Залежить від рішення керівництва"],c:2},
+  {q:"Скільки часу є для повідомлення про інцидент?",opts:["72 години","48 годин","Протягом тижня","24 години"],c:3},
+  {q:"'Дисбаланс влади' у контексті SEA означає...",opts:["Нерівний розподіл обов'язків між співробітниками","Бенефіціар не може дати справжню згоду через залежність від організації","Конфлікт між керівниками","Нерівний доступ до інформації"],c:1},
+  {q:"Відповідальна особа з убезпечення — це...",opts:["Будь-який старший за посадою","Спеціально призначена людина для отримання повідомлень про порушення","Координатор HR-відділу","Представник донора"],c:1},
+  {q:"Яка поведінка є допустимою?",opts:["Зустрічі з бенефіціарами поза офісом наодинці","Збирання даних понад потрібний мінімум","Забезпечення присутності другого дорослого при роботі з дітьми","Передача даних через особисту пошту"],c:2},
+  {q:"Ти не впевнений/на, чи є ситуація порушенням. Треба...",opts:["Зачекати, поки все стане очевидним","Вирішити самостійно","Проконсультуватись з відповідальною особою з убезпечення","Запитати думку колег у відкритому чаті"],c:2},
+  {q:"Дискримінація у контексті убезпечення — це...",opts:["Будь-яка критика на адресу бенефіціарів","Нерівне ставлення за ознаками статі, віку, інвалідності, релігії тощо","Відмова від допомоги через брак ресурсів","Пріоритизація термінових випадків"],c:1},
+  {q:"Дані бенефіціарів зберігати...",opts:["На особистому телефоні для зручності","Лише в захищених системах організації","У будь-якому місці, якщо файл захищений паролем","В особистому Google Drive"],c:1},
+  {q:"Яка реакція на сигнал про порушення є НЕПРАВИЛЬНОЮ?",opts:["Вислухати людину уважно","Зафіксувати деталі","Самостійно поговорити з підозрюваним","Повідомити відповідальну особу протягом 24 годин"],c:2},
+  {q:"Яка ознака може свідчити про можливу шкоду?",opts:["Бенефіціар часто запізнюється","Раптова зміна поведінки або уникання певних осіб","Бенефіціар ставить багато запитань","Бенефіціар просить змінити соціального працівника"],c:1},
+  {q:"Що входить у твою роль в системі убезпечення?",opts:["Розслідування підозрілих ситуацій","Прийняття рішень щодо заходів захисту","Спостереження, фіксація та повідомлення відповідальній особі","Самостійне вирішення конфліктів"],c:2},
+  {q:"Мінімальний прохідний бал фінального тесту:",opts:["50%","60%","70%","80%"],c:2}
+];
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  updateGProgress();
+  window.scrollTo(0,0);
+}
+function updateGProgress(){
+  const id=document.querySelector('.screen.active')?.id;
+  let pct=0;
+  if(id==='s-reg') pct=5;
+  else if(id==='s-menu') pct=10+Math.round(chapsDone.size/7*70);
+  else if(id==='s-lesson') pct=10+Math.round(chapsDone.size/7*70);
+  else if(id==='s-quiz') pct=85;
+  else if(id==='s-result') pct=100;
+  document.getElementById('gfill').style.width=pct+'%';
+}
+function startTimer(){
+  if(timerInterval)return;
+  timerInterval=setInterval(()=>{
+    timerSec++;
+    const m=String(Math.floor(timerSec/60)).padStart(2,'0');
+    const s=String(timerSec%60).padStart(2,'0');
+    const t=m+':'+s;
+    ['timer','timer2','timer3'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t;});
+  },1000);
+}
+function submitReg(){
+  const name=document.getElementById('r-name').value.trim();
+  const role=document.getElementById('r-role').value.trim();
+  const project=document.getElementById('r-project').value.trim();
+  const diocese=document.getElementById('r-diocese').value;
+  const email=document.getElementById('r-email').value.trim();
+  let ok=true;
+  const re=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  [['r-name','e-name',!name],['r-role','e-role',!role],['r-project','e-project',!project],['r-diocese','e-diocese',!diocese],['r-email','e-email',!re.test(email)]].forEach(([i,e,fail])=>{
+    document.getElementById(i).style.borderColor=fail?'var(--err)':'';
+    document.getElementById(e).style.display=fail?'block':'none';
+    if(fail)ok=false;
+  });
+  if(!ok)return;
+  userData={name,role,project,diocese,email};
+  document.getElementById('menu-username').textContent=name;
+  buildMenu();
+  showScreen('s-menu');
+  startTimer();
+}
+function buildMenu(){
+  const list=document.getElementById('chap-list');
+  list.innerHTML=chapters.map((c,i)=>`
+    <div class="chap-card ${chapsDone.has(i)?'done':''}" onclick="loadLesson(${i})">
+      <div class="chap-num">${chapsDone.has(i)?'✓':(i+1)}</div>
+      <div class="chap-info"><h3>${c.title}</h3><p>${c.time}</p></div>
+      <div class="chap-status">${chapsDone.has(i)?'Пройдено ✓':'Розпочати →'}</div>
+    </div>`).join('');
+  const allDone=chapsDone.size>=chapters.length;
+  document.getElementById('btn-to-quiz').disabled=!allDone;
+  const d=chapsDone.size;
+  document.getElementById('menu-progress-txt').textContent=d===0?'Оберіть розділ для початку':d===chapters.length?'Всі розділи пройдено! Переходь до фінального тесту.':'Пройдено '+d+' з '+chapters.length+' розділів';
+  updateGProgress();
+}
+function loadLesson(idx){
+  document.getElementById('lesson-topbar-title').textContent=chapters[idx].title;
+  document.getElementById('lesson-topbar-sub').textContent='Розділ '+(idx+1)+' з '+chapters.length;
+  document.getElementById('lesson-body').innerHTML=lessons[idx];
+  showScreen('s-lesson');
+}
+function completeAndNext(doneIdx,nextIdx){
+  chapsDone.add(doneIdx);
+  buildMenu();
+  if(nextIdx===null){showScreen('s-menu');}else{loadLesson(nextIdx);}
+}
+function mAnswer(btn,correct,fb){
+  btn.closest('.mquiz-opts').querySelectorAll('.mopt').forEach(b=>b.disabled=true);
+  btn.classList.add(correct?'correct':'wrong');
+  const el=btn.closest('.mquiz').querySelector('.mfb');
+  el.textContent=fb; el.className='mfb show '+(correct?'ok':'bad');
+}
+function scAnswer(btn,correct,fb){
+  btn.closest('.scene-opts').querySelectorAll('.sopt').forEach(b=>b.disabled=true);
+  btn.classList.add(correct?'correct':'wrong');
+  const el=btn.closest('.scenario').querySelector('.sfb');
+  el.textContent=fb; el.className='sfb show';
+}
+function toggleAcc(head){
+  const body=head.nextElementSibling;
+  const isOpen=head.classList.contains('open');
+  document.querySelectorAll('.acc-head').forEach(h=>{h.classList.remove('open');h.nextElementSibling.classList.remove('show');});
+  if(!isOpen){head.classList.add('open');body.classList.add('show');}
+}
+function buildQuiz(){
+  quizAnswers={};
+  document.getElementById('quiz-body').innerHTML=finalQuiz.map((q,i)=>`
+    <div class="qcard">
+      <div class="qn">Запитання ${i+1} з ${finalQuiz.length}</div>
+      <div class="qtext">${q.q}</div>
+      <div class="qopts">${q.opts.map((o,j)=>`<button class="qopt" data-qi="${i}" data-oi="${j}" onclick="pickOpt(this)">${o}</button>`).join('')}</div>
+    </div>`).join('');
+}
+function goQuiz(){buildQuiz();showScreen('s-quiz');}
+function pickOpt(btn){
+  const qi=parseInt(btn.dataset.qi);
+  document.querySelectorAll(`.qopt[data-qi="${qi}"]`).forEach(b=>b.classList.remove('qc','qw'));
+  btn.classList.add('qc');
+  quizAnswers[qi]=parseInt(btn.dataset.oi);
+}
+function submitQuiz(){
+  if(Object.keys(quizAnswers).length<finalQuiz.length){alert('Будь ласка, дайте відповідь на всі 20 запитань.');return;}
+  let score=0;
+  finalQuiz.forEach((q,i)=>{
+    const chosen=quizAnswers[i];
+    document.querySelectorAll(`.qopt[data-qi="${i}"]`).forEach(b=>{
+      b.disabled=true;
+      if(parseInt(b.dataset.oi)===q.c)b.classList.add('qc');
+      else if(parseInt(b.dataset.oi)===chosen&&chosen!==q.c)b.classList.add('qw');
+    });
+    if(chosen===q.c)score++;
+  });
+  const pct=Math.round(score/finalQuiz.length*100);
+  document.getElementById('res-score').textContent=score+'/'+finalQuiz.length;
+  document.getElementById('res-pct').textContent=pct+'% правильних відповідей';
+  const msgs={
+    low:'Ти зробив/ла перший крок! Але прохідний бал — 70%. Рекомендуємо переглянути матеріал та пройти тест повторно.',
+    ok:'Вітаємо! Ти успішно склав/ла базовий тест із захисту та убезпечення. Сертифікат готовий!',
+    high:'Відмінний результат! Ти демонструєш глибоке розуміння стандартів убезпечення. Вітаємо!'
+  };
+  document.getElementById('res-msg').textContent=pct<70?msgs.low:pct>=90?msgs.high:msgs.ok;
+  document.getElementById('btn-cert').style.display=pct>=70?'inline-block':'none';
+  showScreen('s-result');
+  window._quizScore=score; window._quizPct=pct;
+}
+function retryQuiz(){buildQuiz();showScreen('s-quiz');}
+function generateCert(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  const W=297,H=210;
+  doc.setFillColor(255,255,255); doc.rect(0,0,W,H,'F');
+  // Header
+  doc.setFillColor(90,18,32); doc.rect(0,0,W,55,'F');
+  // Decorative triangles
+  doc.setFillColor(123,28,46);
+  doc.triangle(0,0,65,0,0,65,'F'); doc.triangle(W,0,W-65,0,W,65,'F');
+  doc.setFillColor(158,45,66);
+  doc.triangle(0,0,38,0,0,38,'F'); doc.triangle(W,0,W-38,0,W,38,'F');
+  // Bottom bar
+  doc.setFillColor(90,18,32); doc.rect(0,H-28,W,28,'F');
+  doc.setFillColor(123,28,46);
+  doc.triangle(0,H,55,H,0,H-38,'F'); doc.triangle(W,H,W-55,H,W,H-38,'F');
+  // Title
+  doc.setFont('helvetica','bold'); doc.setFontSize(38); doc.setTextColor(255,255,255);
+  doc.text('СЕРТИФІКАТ',W/2,30,{align:'center'});
+  doc.setFontSize(13); doc.setFont('helvetica','normal');
+  doc.text('ЗАСВІДЧУЄ, ЩО',W/2,43,{align:'center'});
+  // Name
+  const score=window._quizScore||0; const pct=window._quizPct||0;
+  doc.setFontSize(24); doc.setFont('helvetica','bold'); doc.setTextColor(90,18,32);
+  doc.text(userData.name||'Учасник',W/2,85,{align:'center'});
+  doc.setDrawColor(90,18,32); doc.setLineWidth(0.5); doc.line(75,90,W-75,90);
+  doc.setFontSize(11); doc.setFont('helvetica','normal'); doc.setTextColor(110,110,110);
+  const sub=[(userData.role||''),(userData.project||''),(userData.diocese||'')].filter(Boolean).join(' · ');
+  doc.text(sub,W/2,98,{align:'center'});
+  doc.setFontSize(14); doc.setTextColor(50,50,50);
+  doc.text('успішно пройшов/пройшла тренінг із захисту та убезпечення',W/2,113,{align:'center'});
+  // Score badge
+  doc.setFillColor(90,18,32); doc.roundedRect(W/2-28,118,56,14,3,3,'F');
+  doc.setFontSize(12); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold');
+  doc.text('Результат: '+score+'/20 ('+pct+'%)',W/2,127,{align:'center'});
+  // Date
+  const now=new Date();
+  const dd=String(now.getDate()).padStart(2,'0');
+  const mm=String(now.getMonth()+1).padStart(2,'0');
+  const yyyy=now.getFullYear();
+  doc.setFontSize(11); doc.setFont('helvetica','normal'); doc.setTextColor(90,18,32);
+  doc.text('Дата: '+dd+'.'+mm+'.'+yyyy,55,163);
+  // Signature
+  doc.setDrawColor(90,18,32); doc.line(W-115,162,W-50,162);
+  doc.setFontSize(10); doc.setTextColor(50,50,50);
+  doc.text('Тетяна Барабанова',W-82,168,{align:'center'});
+  doc.setFontSize(9); doc.setTextColor(120,120,120);
+  doc.text('Safeguarding Manager',W-82,174,{align:'center'});
+  // Logo
+  try{doc.addImage(LOGO_B64,'PNG',W/2-20,150,16,16);}catch(e){}
+  doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(90,18,32);
+  doc.text('CARITAS-SPES UKRAINE',W/2+2,158);
+  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(140,140,140);
+  doc.text('caritas-spes.org',W/2+2,164);
+  // Footer email
+  doc.setFontSize(8); doc.setTextColor(200,200,200);
+  doc.text(userData.email||'',W/2,H-6,{align:'center'});
+  doc.save('Сертифікат_'+(userData.name||'учасник').replace(/\s+/g,'_')+'.pdf');
+}
+buildQuiz();
+</script>
+</body>
+</html>
